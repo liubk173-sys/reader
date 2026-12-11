@@ -5,12 +5,31 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="theme-color" content="#f6f1e7" />
+  <meta name="theme-color" content="#e5f0e6" />
   <title>静读 · 点划英语阅读器</title>
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
     :root {
+      --bg: #e5f0e6;
+      --bg-card: #f3f9f4;
+      --bg-muted: #d5e6d7;
+      --text: #1c2b20;
+      --text-sub: #546b5a;
+      --border: #c5dac8;
+      --accent: #1d6b42;
+      --accent-soft: rgba(29, 107, 66, 0.14);
+      --highlight-word: rgba(245, 158, 11, 0.34);
+      --highlight-sent: rgba(29, 107, 66, 0.16);
+      --shadow: 0 12px 32px rgba(18, 32, 22, 0.18);
+      --font-serif: Georgia, "Times New Roman", "Noto Serif SC", serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --reader-font-family: Georgia, "Times New Roman", "Noto Serif SC", serif;
+      --reader-font-size: 18px;
+      --reader-line-height: 1.7;
+    }
+    [data-theme="sepia"] {
       --bg: #f6f1e7;
       --bg-card: #fffdf8;
       --bg-muted: #ece4d5;
@@ -22,8 +41,6 @@
       --highlight-word: rgba(245, 158, 11, 0.32);
       --highlight-sent: rgba(37, 99, 235, 0.16);
       --shadow: 0 12px 32px rgba(28, 25, 23, 0.16);
-      --font-serif: Georgia, "Times New Roman", "Noto Serif SC", serif;
-      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
     }
     [data-theme="light"] {
       --bg: #ffffff;
@@ -32,6 +49,9 @@
       --text: #111827;
       --text-sub: #6b7280;
       --border: #e5e7eb;
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.14);
+      --highlight-sent: rgba(37, 99, 235, 0.16);
     }
     [data-theme="dark"] {
       --bg: #141619;
@@ -150,6 +170,14 @@
       user-select: none;
       -webkit-user-select: none;
     }
+    .reader-viewport.popup-open {
+      overflow-y: auto;
+      touch-action: pan-y;
+      -webkit-overflow-scrolling: touch;
+    }
+    .reader-viewport.popup-open .page-content {
+      padding-bottom: 52dvh;
+    }
     @media (min-width: 768px) {
       .reader-viewport {
         padding: 22px 42px 24px;
@@ -157,9 +185,9 @@
     }
 
     .page-content {
-      font-family: var(--font-serif);
-      font-size: var(--reader-font-size, 18px);
-      line-height: var(--reader-line-height, 1.7);
+      font-family: var(--reader-font-family);
+      font-size: var(--reader-font-size);
+      line-height: var(--reader-line-height);
       color: var(--text);
       word-wrap: break-word;
     }
@@ -209,23 +237,24 @@
 
     .footer {
       height: 50px;
-      padding: 0 10px;
+      padding: 0 12px;
       border-top: 1px solid var(--border);
       background: var(--bg);
       display: flex;
       align-items: center;
-      gap: 6px;
+      justify-content: space-between;
+      gap: 10px;
       flex-shrink: 0;
       z-index: 20;
     }
     .footer-btn {
-      height: 34px;
-      padding: 0 10px;
+      height: 36px;
+      padding: 0 16px;
       border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--bg-card);
       color: var(--text);
-      font-size: 12.5px;
+      font-size: 13.5px;
       font-weight: 500;
       cursor: pointer;
       flex-shrink: 0;
@@ -233,25 +262,12 @@
     .footer-btn:active {
       background: var(--accent-soft);
     }
-    .progress-wrap {
-      flex: 1;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      min-width: 0;
-    }
-    .progress-range {
-      flex: 1;
-      min-width: 40px;
-      accent-color: var(--accent);
-      cursor: pointer;
-    }
     .page-indicator {
-      font-size: 11px;
+      font-size: 12.5px;
       color: var(--text-sub);
       white-space: nowrap;
       font-variant-numeric: tabular-nums;
-      flex-shrink: 0;
+      text-align: center;
     }
 
     .popup-card {
@@ -261,7 +277,7 @@
       bottom: 58px;
       max-width: 680px;
       margin: 0 auto;
-      max-height: 48dvh;
+      max-height: 46dvh;
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: 14px;
@@ -291,17 +307,17 @@
     .popup-title-wrap {
       display: flex;
       align-items: baseline;
-      gap: 8px;
+      gap: 6px;
       min-width: 0;
       flex-wrap: wrap;
     }
     .popup-word {
-      font-size: 17px;
+      font-size: 16.5px;
       font-weight: 700;
       color: var(--text);
     }
     .popup-phonetic {
-      font-size: 13px;
+      font-size: 12.5px;
       color: var(--text-sub);
       font-family: var(--font-sans);
     }
@@ -316,7 +332,7 @@
     .popup-actions {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       flex-shrink: 0;
     }
     .popup-body {
@@ -350,7 +366,7 @@
       gap: 6px;
     }
     .sent-source {
-      font-family: var(--font-serif);
+      font-family: var(--reader-font-family);
       font-size: 13px;
       color: var(--text-sub);
       padding-bottom: 8px;
@@ -458,12 +474,12 @@
     }
     .seg-btn {
       flex: 1;
-      padding: 7px 10px;
+      padding: 7px 8px;
       border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--bg);
       color: var(--text);
-      font-size: 12.5px;
+      font-size: 12px;
       cursor: pointer;
     }
     .seg-btn.active {
@@ -539,10 +555,7 @@
 
   <footer class="footer">
     <button class="footer-btn" id="btnPrev">‹ 上一页</button>
-    <div class="progress-wrap">
-      <input type="range" id="pageSlider" class="progress-range" min="1" max="1" value="1" />
-      <span class="page-indicator" id="pageIndicator">1 / 1</span>
-    </div>
+    <span class="page-indicator" id="pageIndicator">1 / 1</span>
     <button class="footer-btn" id="btnNext">下一页 ›</button>
   </footer>
 
@@ -554,12 +567,13 @@
         <span class="popup-tag" id="popupTag">单词</span>
       </div>
       <div class="popup-actions">
-        <button class="icon-btn" id="btnDeepWord" style="display:none;">DeepSeek 词根精讲</button>
+        <button class="icon-btn" id="btnRetranslate" style="display:none;">重译</button>
+        <button class="icon-btn" id="btnDeepWord" style="display:none;">DeepSeek 词根</button>
         <button class="icon-btn" id="btnSaveVocab">☆ 收藏</button>
       </div>
     </div>
     <div class="popup-body" id="popupBody"></div>
-    <div class="hint-bar">轻点正文任意空白处即可收起，继续阅读</div>
+    <div class="hint-bar">可上下滑动上方原文防遮挡 · 轻点原文空白处即收起</div>
   </section>
 
   <!-- Bookshelf Modal -->
@@ -604,7 +618,7 @@
             <label>点单词时自动并发请求 DeepSeek 词根/语境解析</label>
             <input type="checkbox" id="chkAutoDeepWord" />
           </div>
-          <small>关闭时：点词秒出本地释义，需要精讲再点浮层里的「DeepSeek 词根精讲」按钮。</small>
+          <small>关闭时：点词秒出本地释义，需要精讲再点浮层里的「DeepSeek 词根」按钮。</small>
         </div>
 
         <div class="field">
@@ -612,19 +626,36 @@
             <label>划句按逗号 / 分句停顿自动吸附</label>
             <input type="checkbox" id="chkSnapSentence" checked />
           </div>
-          <small>手指划过短语或子句时，自动吸附到最近的逗号、分号或句号边界，方便分段精读。</small>
+          <small>手指划过短语或子句时，自动吸附到最近的逗号、分号或句号边界。</small>
         </div>
 
         <div class="field">
-          <label>主题与字号</label>
+          <label>背景主题</label>
           <div class="seg-group" id="themeGroup">
-            <button class="seg-btn active" data-theme="sepia">护眼米黄</button>
+            <button class="seg-btn active" data-theme="green">护眼绿</button>
+            <button class="seg-btn" data-theme="sepia">米黄</button>
             <button class="seg-btn" data-theme="light">纯白</button>
-            <button class="seg-btn" data-theme="dark">夜间深色</button>
+            <button class="seg-btn" data-theme="dark">夜间</button>
           </div>
-          <div class="row-between" style="margin-top:6px;">
-            <span style="font-size:12.5px;color:var(--text-sub);">字号：<b id="fontSizeLabel">18</b>px</span>
-            <input type="range" id="fontSizeSlider" min="14" max="26" value="18" style="width:60%;accent-color:var(--accent);" />
+        </div>
+
+        <div class="field">
+          <label>正文字体</label>
+          <div class="seg-group" id="fontFamilyGroup">
+            <button class="seg-btn active" data-font="serif">衬线书体</button>
+            <button class="seg-btn" data-font="sans">清晰黑体</button>
+            <button class="seg-btn" data-font="mono">等宽字体</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="row-between">
+            <label>字号：<b id="fontSizeLabel">18</b>px</label>
+            <input type="range" id="fontSizeSlider" min="14" max="26" value="18" style="width:62%;accent-color:var(--accent);" />
+          </div>
+          <div class="row-between" style="margin-top:4px;">
+            <label>行间距：<b id="lineHeightLabel">1.7</b></label>
+            <input type="range" id="lineHeightSlider" min="1.3" max="2.2" step="0.1" value="1.7" style="width:62%;accent-color:var(--accent);" />
           </div>
         </div>
 
@@ -710,8 +741,9 @@
     ]
   };
 
-  const STORAGE_KEY = 'jingdu_reader_cfg_v2';
+  const STORAGE_KEY = 'jingdu_reader_cfg_v3';
   const VOCAB_KEY = 'jingdu_reader_vocab_v1';
+  const CACHE_KEY = 'jingdu_reader_ai_cache_v1';
 
   function safeGetLS(key, fallback) {
     try {
@@ -732,8 +764,10 @@
       apiKey: '',
       autoDeepWord: false,
       snapSentence: true,
-      theme: 'sepia',
+      theme: 'green',
+      fontFamily: 'serif',
       fontSize: 18,
+      lineHeight: 1.7,
       activeBookId: SAMPLE_BOOK.id,
       wordPrompt: DEFAULT_WORD_PROMPT,
       sentPrompt: DEFAULT_SENT_PROMPT
@@ -746,6 +780,7 @@
     dictMap: new Map(),
     dictCount: 0,
     vocab: safeGetLS(VOCAB_KEY, []),
+    aiCache: safeGetLS(CACHE_KEY, {}),
     activePopup: null,
     abortCtrl: null
   };
@@ -755,7 +790,6 @@
   const elBookTitle = $('bookTitle');
   const elViewport = $('viewport');
   const elPageContent = $('pageContent');
-  const elPageSlider = $('pageSlider');
   const elPageIndicator = $('pageIndicator');
   const elPopupCard = $('popupCard');
   const elPopupWord = $('popupWord');
@@ -763,6 +797,7 @@
   const elPopupTag = $('popupTag');
   const elPopupBody = $('popupBody');
   const elBtnDeepWord = $('btnDeepWord');
+  const elBtnRetranslate = $('btnRetranslate');
   const elBtnSaveVocab = $('btnSaveVocab');
   const elToast = $('toast');
 
@@ -772,6 +807,26 @@
     elToast.classList.add('show');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => elToast.classList.remove('show'), 2400);
+  }
+
+  // ==================== AI Cache Helpers ====================
+  function makeCacheKey(type, text) {
+    const norm = text.trim().toLowerCase().replace(/\s+/g, ' ');
+    return `${type}::${state.book.id}::${state.chapterIdx}::${norm}`;
+  }
+
+  function getCachedAI(key) {
+    return state.aiCache[key] || null;
+  }
+
+  function setCachedAI(key, value) {
+    if (!value) return;
+    state.aiCache[key] = value;
+    const keys = Object.keys(state.aiCache);
+    if (keys.length > 250) {
+      delete state.aiCache[keys[0]];
+    }
+    safeSetLS(CACHE_KEY, state.aiCache);
   }
 
   // ==================== IndexedDB (Words + Bookshelf) ====================
@@ -997,7 +1052,7 @@
     }
   }
 
-  // ==================== Text Wrapping & Pagination ====================
+  // ==================== Word-Level Splitting Pagination ====================
   function escapeHtml(str) {
     return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
@@ -1067,14 +1122,12 @@
         continue;
       }
 
-      // Overflowed! If it's a heading, push current page first
       if (['h1', 'h2', 'h3'].includes(b.tag)) {
         if (currentHtml) pages.push(currentHtml);
         currentHtml = bHtml;
         continue;
       }
 
-      // Binary search token split so every page fills uniformly without overflowing
       const tag = b.tag === 'blockquote' ? 'blockquote' : 'p';
       let tokens = tokenizeWords(b.text || '', i);
       while (tokens.length > 0) {
@@ -1099,12 +1152,10 @@
             currentHtml = '';
             continue;
           } else {
-            // Even 1 token doesn't fit (extreme font size), force at least 1
             best = 1;
           }
         }
 
-        // Trim trailing whitespace-only tokens on split boundary
         let splitAt = best;
         while (splitAt < tokens.length && /^\s+$/.test(tokens[splitAt])) splitAt++;
 
@@ -1113,7 +1164,6 @@
         const partHtml = `<${tag}${partClass} data-p="${i}">${tokens.slice(0, splitAt).join('')}</${tag}>`;
         currentHtml += partHtml;
         tokens = tokens.slice(splitAt);
-        // Strip leading space on next page's continuation
         while (tokens.length && /^\s+$/.test(tokens[0])) tokens.shift();
 
         if (tokens.length > 0) {
@@ -1152,9 +1202,7 @@
     closePopup();
     elPageContent.innerHTML = state.pages[state.pageIdx] || '';
     const total = state.pages.length;
-    elPageSlider.max = total;
-    elPageSlider.value = state.pageIdx + 1;
-    elPageIndicator.textContent = `${state.pageIdx + 1}/${total} · ${state.chapterIdx + 1}/${state.book.chapters.length}章`;
+    elPageIndicator.textContent = `${state.pageIdx + 1} / ${total} · ${state.chapterIdx + 1}/${state.book.chapters.length}章`;
     persistProgress();
   }
 
@@ -1184,18 +1232,15 @@
     }
   }
 
-  // ==================== EPUB (with Encoding Detection & NCX TOC) / TXT / PDF ====================
+  // ==================== EPUB / TXT / PDF Importers ====================
   function decodeBytesSmart(uint8) {
-    // Sniff BOM or XML/HTML charset declaration
     let head = '';
     try {
       head = new TextDecoder('ascii').decode(uint8.slice(0, 512));
     } catch (e) {}
     let enc = 'utf-8';
     const m = head.match(/encoding=["']([^"']+)["']/i) || head.match(/charset=["']?([a-zA-Z0-9_-]+)/i);
-    if (m && m[1]) {
-      enc = m[1].trim().toLowerCase();
-    }
+    if (m && m[1]) enc = m[1].trim().toLowerCase();
     try {
       return new TextDecoder(enc).decode(uint8);
     } catch (e) {
@@ -1221,7 +1266,6 @@
         return;
       }
       if (blockTags.has(tag)) {
-        // Check if this block contains nested block children (e.g., blockquote > p)
         const hasChildBlock = Array.from(node.children).some((c) => blockTags.has(c.tagName.toUpperCase()));
         if (hasChildBlock && tag !== 'P') {
           Array.from(node.children).forEach(walk);
@@ -1234,7 +1278,6 @@
         }
         return;
       }
-      // Generic container (div, section, article): walk children or extract direct text
       if (node.children.length > 0) {
         Array.from(node.children).forEach(walk);
       } else {
@@ -1273,7 +1316,6 @@
 
       if (lower.endsWith('.txt')) {
         const buf = new Uint8Array(await file.arrayBuffer());
-        // Try UTF-8 first, fallback to GBK if replacement chars appear
         let text = new TextDecoder('utf-8').decode(buf);
         if ((text.match(/\uFFFD/g) || []).length > 5) {
           try { text = new TextDecoder('gbk').decode(buf); } catch (e) {}
@@ -1325,7 +1367,6 @@
           if (props.includes('nav')) navHref = href;
         });
 
-        // Build TOC title map from NCX or Nav
         const tocMap = {};
         if (ncxHref) {
           const ncxPath = resolveRelativePath(opfDir, ncxHref);
@@ -1441,7 +1482,7 @@
     }
   }
 
-  // ==================== Sentence Extraction (Comma / Clause Splitting) ====================
+  // ==================== Sentence Extraction ====================
   function clearHighlights() {
     elPageContent.querySelectorAll('.hl-word, .hl-sent').forEach((el) => {
       el.classList.remove('hl-word', 'hl-sent');
@@ -1489,7 +1530,6 @@
     let hi = Math.max(i1, i2);
 
     if (state.config.snapSentence) {
-      // Split at comma, semicolon, colon, dash, or sentence-ending punctuation
       const splitRegex = /[,，.;:!?—]/;
       const pLo = allSpans[lo].closest('p, blockquote, h1, h2, h3');
       while (lo > 0 && allSpans[lo - 1].closest('p, blockquote, h1, h2, h3') === pLo) {
@@ -1595,7 +1635,20 @@
     }
   }
 
-  // ==================== Popup Display ====================
+  // ==================== Popup Display & Scroll-Above-Popup ====================
+  function scrollTargetAbovePopup(targetEl) {
+    if (!targetEl) return;
+    requestAnimationFrame(() => {
+      const cardRect = elPopupCard.getBoundingClientRect();
+      const elRect = targetEl.getBoundingClientRect();
+      // If selected text overlaps or goes below the top of the popup card, scroll it up cleanly
+      if (cardRect.top > 0 && elRect.bottom > cardRect.top - 16) {
+        const delta = elRect.bottom - (cardRect.top - 24);
+        elViewport.scrollBy({ top: delta, behavior: 'smooth' });
+      }
+    });
+  }
+
   function closePopup() {
     if (state.abortCtrl) {
       state.abortCtrl.abort();
@@ -1603,6 +1656,8 @@
     }
     clearHighlights();
     elPopupCard.classList.remove('open');
+    elViewport.classList.remove('popup-open');
+    elViewport.scrollTop = 0;
     state.activePopup = null;
   }
 
@@ -1611,20 +1666,24 @@
     spanEl.classList.add('hl-word');
     const word = spanEl.dataset.w || spanEl.textContent.trim();
     const sentence = getParagraphSentenceForSpan(spanEl);
+    const cacheKey = makeCacheKey('word', `${word}::${sentence}`);
 
     elPopupWord.textContent = word;
     elPopupPhonetic.textContent = '';
     elPopupTag.textContent = '单词';
     elBtnDeepWord.style.display = 'inline-flex';
+    elBtnRetranslate.style.display = 'none';
     elBtnSaveVocab.textContent = state.vocab.some((v) => v.text.toLowerCase() === word.toLowerCase()) ? '★ 已藏' : '☆ 收藏';
 
     const localEntry = await lookupLocalWord(word);
+    const cachedAI = getCachedAI(cacheKey);
     state.activePopup = {
       type: 'word',
       text: word,
       sentence,
+      cacheKey,
       localDef: localEntry ? localEntry.t : '',
-      aiText: ''
+      aiText: cachedAI || ''
     };
 
     let bodyHtml = '';
@@ -1634,21 +1693,41 @@
     } else {
       bodyHtml += `<div class="local-def" style="color:var(--text-sub);">${state.dictCount > 0 ? '本地词库未收录该词形' : '未导入本地离线词典（可在设置中导入 ECDICT）'}</div>`;
     }
-    bodyHtml += `<div class="ai-box" id="aiOutput"></div>`;
+    bodyHtml += `<div class="ai-box" id="aiOutput">${cachedAI ? formatSimpleMarkdown(cachedAI) : ''}</div>`;
     elPopupBody.innerHTML = bodyHtml;
-    elPopupCard.classList.add('open');
 
-    if (state.config.autoDeepWord || !localEntry) {
-      triggerDeepWord();
+    elViewport.classList.add('popup-open');
+    elPopupCard.classList.add('open');
+    scrollTargetAbovePopup(spanEl);
+
+    if (cachedAI) {
+      elPopupTag.textContent = '单词 · 已缓存';
+      elBtnDeepWord.style.display = 'none';
+      elBtnRetranslate.style.display = 'inline-flex';
+    } else if (state.config.autoDeepWord || !localEntry) {
+      triggerDeepWord(false);
     }
   }
 
-  function triggerDeepWord() {
+  function triggerDeepWord(forceRefresh = false) {
     if (!state.activePopup || state.activePopup.type !== 'word') return;
     const aiEl = $('aiOutput');
     if (!aiEl) return;
+    const { text, sentence, cacheKey } = state.activePopup;
+
+    if (!forceRefresh) {
+      const cached = getCachedAI(cacheKey);
+      if (cached) {
+        state.activePopup.aiText = cached;
+        elPopupTag.textContent = '单词 · 已缓存';
+        elBtnDeepWord.style.display = 'none';
+        elBtnRetranslate.style.display = 'inline-flex';
+        aiEl.innerHTML = formatSimpleMarkdown(cached);
+        return;
+      }
+    }
+
     aiEl.innerHTML = `<div class="ai-loading">DeepSeek 正在解析词根词源与当前语境...</div>`;
-    const { text, sentence } = state.activePopup;
     const userPrompt = `目标单词：${text}\n所在语境句子：${sentence}`;
     streamDeepSeek(
       state.config.wordPrompt,
@@ -1657,35 +1736,50 @@
         if (state.activePopup) state.activePopup.aiText = full;
         aiEl.innerHTML = formatSimpleMarkdown(full);
       },
-      () => {},
+      (finalText) => {
+        setCachedAI(cacheKey, finalText);
+        elBtnDeepWord.style.display = 'none';
+        elBtnRetranslate.style.display = 'inline-flex';
+      },
       (errMsg) => {
         aiEl.innerHTML = `<span style="color:#dc2626;font-size:13px;">${escapeHtml(errMsg)}</span>`;
       }
     );
   }
 
-  function openSentencePopup(spans, sentenceText, contextSentence) {
+  function openSentencePopup(spans, sentenceText, contextSentence, forceRefresh = false) {
     clearHighlights();
     spans.forEach((s) => s.classList.add('hl-sent'));
 
+    const cacheKey = makeCacheKey('sent', sentenceText);
+    const cached = forceRefresh ? null : getCachedAI(cacheKey);
+
     elPopupWord.textContent = '划句精译';
     elPopupPhonetic.textContent = `${spans.length} 词`;
-    elPopupTag.textContent = 'DeepSeek';
+    elPopupTag.textContent = cached ? '已缓存' : 'DeepSeek';
     elBtnDeepWord.style.display = 'none';
+    elBtnRetranslate.style.display = 'inline-flex';
     elBtnSaveVocab.textContent = '☆ 收藏';
 
     state.activePopup = {
       type: 'sent',
       text: sentenceText,
       sentence: contextSentence || sentenceText,
+      cacheKey,
+      spans,
       localDef: '',
-      aiText: ''
+      aiText: cached || ''
     };
 
     elPopupBody.innerHTML =
       `<div class="sent-source">${escapeHtml(sentenceText)}</div>` +
-      `<div class="ai-box" id="aiOutput"><div class="ai-loading">DeepSeek 正在润色翻译并解释地道表达...</div></div>`;
+      `<div class="ai-box" id="aiOutput">${cached ? formatSimpleMarkdown(cached) : '<div class="ai-loading">DeepSeek 正在润色翻译并解释地道表达...</div>'}</div>`;
+
+    elViewport.classList.add('popup-open');
     elPopupCard.classList.add('open');
+    scrollTargetAbovePopup(spans[spans.length - 1]);
+
+    if (cached) return;
 
     const aiEl = $('aiOutput');
     const promptInput = contextSentence && contextSentence !== sentenceText
@@ -1699,7 +1793,9 @@
         if (state.activePopup) state.activePopup.aiText = full;
         aiEl.innerHTML = formatSimpleMarkdown(full);
       },
-      () => {},
+      (finalText) => {
+        setCachedAI(cacheKey, finalText);
+      },
       (errMsg) => {
         aiEl.innerHTML = `<span style="color:#dc2626;font-size:13px;">${escapeHtml(errMsg)}</span>`;
       }
@@ -1708,6 +1804,7 @@
 
   // ==================== Touch / Pointer Gesture Engine ====================
   let gesture = null;
+  let popupTapStart = null;
 
   function findWordSpanAt(x, y) {
     const el = document.elementFromPoint(x, y);
@@ -1718,9 +1815,10 @@
   elViewport.addEventListener('pointerdown', (e) => {
     if (e.button !== 0 && e.pointerType === 'mouse') return;
 
+    // When popup is open, allow user to scroll viewport vertically!
+    // Only dismiss if it's a stationary tap (no drag).
     if (elPopupCard.classList.contains('open')) {
-      e.preventDefault();
-      closePopup();
+      popupTapStart = { id: e.pointerId, x: e.clientX, y: e.clientY };
       return;
     }
 
@@ -1763,6 +1861,15 @@
   });
 
   function finishGesture(e) {
+    if (popupTapStart && popupTapStart.id === e.pointerId) {
+      const dist = Math.hypot(e.clientX - popupTapStart.x, e.clientY - popupTapStart.y);
+      popupTapStart = null;
+      if (dist < 8 && elPopupCard.classList.contains('open')) {
+        closePopup();
+      }
+      return;
+    }
+
     if (!gesture || gesture.id !== e.pointerId) return;
     const g = gesture;
     gesture = null;
@@ -1775,7 +1882,7 @@
       if (g.startSpan && g.lastSpan) {
         const { spans, text, context } = extractSwipedSentence(g.startSpan, g.lastSpan, g.touched);
         if (text && spans.length > 0) {
-          openSentencePopup(spans, text, context);
+          openSentencePopup(spans, text, context, false);
         } else {
           clearHighlights();
         }
@@ -1787,6 +1894,7 @@
 
   elViewport.addEventListener('pointerup', finishGesture);
   elViewport.addEventListener('pointercancel', () => {
+    popupTapStart = null;
     gesture = null;
     clearHighlights();
   });
@@ -1853,7 +1961,7 @@
           <button class="icon-btn" data-del-vocab="${v.id}" style="height:24px;font-size:11px;">删除</button>
         </div>
         ${v.meaning ? `<div style="font-size:12.5px;color:var(--text);">${escapeHtml(v.meaning)}</div>` : ''}
-        ${v.sentence && v.sentence !== v.text ? `<div style="font-size:12px;color:var(--text-sub);font-family:var(--font-serif);">“${escapeHtml(v.sentence)}”</div>` : ''}
+        ${v.sentence && v.sentence !== v.text ? `<div style="font-size:12px;color:var(--text-sub);font-family:var(--reader-font-family);">“${escapeHtml(v.sentence)}”</div>` : ''}
       </div>
     `).join('');
   }
@@ -1878,38 +1986,64 @@
   }
 
   // ==================== Fullscreen & Appearance ====================
+  function syncFullscreenBtn() {
+    const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+    $('btnFullscreen').textContent = isFs ? '退出全屏' : '全屏';
+  }
+
   function toggleFullscreen() {
     const docEl = document.documentElement;
-    const isFs = document.fullscreenElement || document.webkitFullscreenElement;
+    const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
     if (!isFs) {
       const req = docEl.requestFullscreen || docEl.webkitRequestFullscreen;
       if (req) {
-        Promise.resolve(req.call(docEl)).then(() => {
-          $('btnFullscreen').textContent = '退出全屏';
-          setTimeout(() => renderCurrentChapter(state.pageIdx), 150);
-        }).catch(() => showToast('当前预览环境不支持全屏，请在独立标签页使用'));
+        Promise.resolve(req.call(docEl)).catch(() => {
+          showToast('当前环境不支持全屏，请在独立浏览器标签页使用');
+        });
       } else {
         showToast('当前浏览器不支持全屏 API');
       }
     } else {
       const exit = document.exitFullscreen || document.webkitExitFullscreen;
       if (exit) {
-        Promise.resolve(exit.call(document)).then(() => {
-          $('btnFullscreen').textContent = '全屏';
-          setTimeout(() => renderCurrentChapter(state.pageIdx), 150);
-        }).catch(() => {});
+        Promise.resolve(exit.call(document)).catch(() => {});
       }
     }
   }
 
+  document.addEventListener('fullscreenchange', () => {
+    syncFullscreenBtn();
+    setTimeout(() => renderCurrentChapter(state.pageIdx), 150);
+  });
+  document.addEventListener('webkitfullscreenchange', () => {
+    syncFullscreenBtn();
+    setTimeout(() => renderCurrentChapter(state.pageIdx), 150);
+  });
+
   function applyAppearance() {
     elApp.setAttribute('data-theme', state.config.theme);
     document.body.setAttribute('data-theme', state.config.theme);
-    document.documentElement.style.setProperty('--reader-font-size', state.config.fontSize + 'px');
+
+    const fontMap = {
+      serif: 'Georgia, "Times New Roman", "Noto Serif SC", serif',
+      sans: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif',
+      mono: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace'
+    };
+    const rootStyle = document.documentElement.style;
+    rootStyle.setProperty('--reader-font-family', fontMap[state.config.fontFamily] || fontMap.serif);
+    rootStyle.setProperty('--reader-font-size', state.config.fontSize + 'px');
+    rootStyle.setProperty('--reader-line-height', state.config.lineHeight);
+
     $('fontSizeLabel').textContent = state.config.fontSize;
     $('fontSizeSlider').value = state.config.fontSize;
+    $('lineHeightLabel').textContent = Number(state.config.lineHeight).toFixed(1);
+    $('lineHeightSlider').value = state.config.lineHeight;
+
     document.querySelectorAll('#themeGroup .seg-btn').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.theme === state.config.theme);
+    });
+    document.querySelectorAll('#fontFamilyGroup .seg-btn').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.font === state.config.fontFamily);
     });
   }
 
@@ -1936,15 +2070,15 @@
   $('btnNext').addEventListener('click', nextPage);
   $('btnFullscreen').addEventListener('click', toggleFullscreen);
 
-  $('pageSlider').addEventListener('input', (e) => {
-    const idx = parseInt(e.target.value, 10) - 1;
-    if (!Number.isNaN(idx)) {
-      state.pageIdx = Math.max(0, Math.min(idx, state.pages.length - 1));
-      renderPage();
+  $('btnDeepWord').addEventListener('click', () => triggerDeepWord(false));
+  $('btnRetranslate').addEventListener('click', () => {
+    if (!state.activePopup) return;
+    if (state.activePopup.type === 'word') {
+      triggerDeepWord(true);
+    } else if (state.activePopup.type === 'sent') {
+      openSentencePopup(state.activePopup.spans, state.activePopup.text, state.activePopup.sentence, true);
     }
   });
-
-  $('btnDeepWord').addEventListener('click', triggerDeepWord);
   $('btnSaveVocab').addEventListener('click', saveCurrentToVocab);
 
   $('btnImport').addEventListener('click', () => $('fileBook').click());
@@ -2047,12 +2181,29 @@
       safeSetLS(STORAGE_KEY, state.config);
     });
   });
+
+  document.querySelectorAll('#fontFamilyGroup .seg-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.config.fontFamily = btn.dataset.font;
+      applyAppearance();
+      safeSetLS(STORAGE_KEY, state.config);
+      renderCurrentChapter(state.pageIdx);
+    });
+  });
+
   $('fontSizeSlider').addEventListener('input', (e) => {
     state.config.fontSize = parseInt(e.target.value, 10);
     applyAppearance();
     safeSetLS(STORAGE_KEY, state.config);
   });
   $('fontSizeSlider').addEventListener('change', () => renderCurrentChapter(state.pageIdx));
+
+  $('lineHeightSlider').addEventListener('input', (e) => {
+    state.config.lineHeight = parseFloat(e.target.value);
+    applyAppearance();
+    safeSetLS(STORAGE_KEY, state.config);
+  });
+  $('lineHeightSlider').addEventListener('change', () => renderCurrentChapter(state.pageIdx));
 
   document.querySelectorAll('.modal-backdrop').forEach((bd) => {
     bd.addEventListener('click', (e) => {
@@ -2069,6 +2220,7 @@
 
   async function init() {
     applyAppearance();
+    syncFullscreenBtn();
     await openDB();
     await loadDictStatsFromIDB();
     state.bookshelf = await loadAllBooksFromDB();
