@@ -225,14 +225,22 @@
       border-radius: 4px;
       padding: 1px 0;
       cursor: pointer;
-      transition: background 0.08s;
+      border-bottom: 2px solid transparent;
+      transition: background-color 0.12s ease, border-color 0.12s ease;
     }
     .w.hl-word {
-      background: var(--highlight-word);
+      background-color: var(--highlight-word);
       box-shadow: 0 0 0 2px var(--highlight-word);
     }
     .w.hl-sent {
-      background: var(--highlight-sent);
+      background-color: var(--highlight-sent);
+      border-bottom: 2px solid var(--accent);
+      border-radius: 3px 3px 0 0;
+    }
+    .w.hl-sent-fade {
+      background-color: transparent;
+      border-bottom-color: transparent;
+      transition: background-color 1.7s cubic-bezier(0.22, 1, 0.36, 1), border-color 1.7s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .footer {
@@ -1199,7 +1207,7 @@
   }
 
   function renderPage() {
-    closePopup();
+    closePopup(true);
     elPageContent.innerHTML = state.pages[state.pageIdx] || '';
     const total = state.pages.length;
     elPageIndicator.textContent = `${state.pageIdx + 1} / ${total} · ${state.chapterIdx + 1}/${state.book.chapters.length}章`;
@@ -1483,10 +1491,33 @@
   }
 
   // ==================== Sentence Extraction ====================
+  let fadeTimer = null;
+  let fadeCleanTimer = null;
+
   function clearHighlights() {
-    elPageContent.querySelectorAll('.hl-word, .hl-sent').forEach((el) => {
-      el.classList.remove('hl-word', 'hl-sent');
+    clearTimeout(fadeTimer);
+    clearTimeout(fadeCleanTimer);
+    elPageContent.querySelectorAll('.hl-word, .hl-sent, .hl-sent-fade').forEach((el) => {
+      el.classList.remove('hl-word', 'hl-sent', 'hl-sent-fade');
     });
+  }
+
+  function fadeOutSentenceHighlights() {
+    clearTimeout(fadeTimer);
+    clearTimeout(fadeCleanTimer);
+    // Clear word highlight immediately, keep sentence highlight briefly then fade smoothly
+    elPageContent.querySelectorAll('.hl-word').forEach((el) => el.classList.remove('hl-word'));
+    const sentEls = Array.from(elPageContent.querySelectorAll('.hl-sent'));
+    if (!sentEls.length) return;
+    fadeTimer = setTimeout(() => {
+      sentEls.forEach((el) => {
+        el.classList.remove('hl-sent');
+        el.classList.add('hl-sent-fade');
+      });
+      fadeCleanTimer = setTimeout(() => {
+        sentEls.forEach((el) => el.classList.remove('hl-sent-fade'));
+      }, 1750);
+    }, 280);
   }
 
   function getParagraphSentenceForSpan(spanEl) {
@@ -1638,26 +1669,35 @@
   // ==================== Popup Display & Scroll-Above-Popup ====================
   function scrollTargetAbovePopup(targetEl) {
     if (!targetEl) return;
-    requestAnimationFrame(() => {
+    setTimeout(() => {
+      if (!elPopupCard.classList.contains('open')) return;
       const cardRect = elPopupCard.getBoundingClientRect();
+      // Reserve space for streaming growth up to max-height (46dvh)
+      const reservedTop = Math.min(
+        cardRect.top > 0 ? cardRect.top : window.innerHeight * 0.52,
+        window.innerHeight - Math.min(window.innerHeight * 0.46, 360) - 68
+      );
       const elRect = targetEl.getBoundingClientRect();
-      // If selected text overlaps or goes below the top of the popup card, scroll it up cleanly
-      if (cardRect.top > 0 && elRect.bottom > cardRect.top - 16) {
-        const delta = elRect.bottom - (cardRect.top - 24);
+      if (elRect.bottom > reservedTop - 16) {
+        const delta = elRect.bottom - (reservedTop - 22);
         elViewport.scrollBy({ top: delta, behavior: 'smooth' });
       }
-    });
+    }, 40);
   }
 
-  function closePopup() {
+  function closePopup(immediateClear = false) {
     if (state.abortCtrl) {
       state.abortCtrl.abort();
       state.abortCtrl = null;
     }
-    clearHighlights();
+    if (immediateClear) {
+      clearHighlights();
+    } else {
+      fadeOutSentenceHighlights();
+    }
     elPopupCard.classList.remove('open');
     elViewport.classList.remove('popup-open');
-    elViewport.scrollTop = 0;
+    elViewport.scrollTo({ top: 0, behavior: 'smooth' });
     state.activePopup = null;
   }
 
@@ -1795,6 +1835,7 @@
       },
       (finalText) => {
         setCachedAI(cacheKey, finalText);
+        if (spans.length) scrollTargetAbovePopup(spans[spans.length - 1]);
       },
       (errMsg) => {
         aiEl.innerHTML = `<span style="color:#dc2626;font-size:13px;">${escapeHtml(errMsg)}</span>`;
